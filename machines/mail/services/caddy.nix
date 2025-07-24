@@ -26,7 +26,6 @@ in
   services.caddy = {
     enable = true;
     globalConfig = ''
-      admin off
       auto_https disable_certs
     '';
     virtualHosts = {
