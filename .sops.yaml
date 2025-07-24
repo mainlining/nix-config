@@ -1,0 +1,9 @@
+keys:
+  - &admin_david age1x67zpr06facj4aefzlx0d3nj56qpprm43jpvry8dxf9vn6u44dpqqj7k0f
+  - &server_mail age13vknhpxuq54q46gt8czx99x77cu65u6kwy2swzg9lultrqady9hqsguln7
+creation_rules:
+  - path_regex: secrets/secrets-mail.yaml
+    key_groups:
+    - age:
+      - *admin_david
+      - *server_mail
