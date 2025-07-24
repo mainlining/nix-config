@@ -149,6 +149,7 @@ in
         extraConfig = ''
           tls ${tlsCert} ${tlsKey}
           reverse_proxy https://${domain}:8087
+          respond /webmail* "Roundcube is now located at https://webmail.mainlining.org" 404
         '';
       };
     "https://${baseDomain}" = {
