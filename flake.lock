@@ -40,7 +40,8 @@
       "inputs": {
         "disko": "disko",
         "nixpkgs": "nixpkgs",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "stalwart-list-mgr": "stalwart-list-mgr"
       }
     },
     "sops-nix": {
@@ -61,6 +62,26 @@
         "owner": "Mic92",
         "repo": "sops-nix",
         "type": "github"
+      }
+    },
+    "stalwart-list-mgr": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1755970581,
+        "narHash": "sha256-uR0v2aB0l0RZevzv0kvGqS8JbmSWVhiVmVeZCiTF5J4=",
+        "ref": "refs/heads/master",
+        "rev": "2199b0b5104a10eeaec0feddb215c79c9baf5e79",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://git.mainlining.org/mainlining/stalwart-list-mgr.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.mainlining.org/mainlining/stalwart-list-mgr.git"
       }
     }
   },
