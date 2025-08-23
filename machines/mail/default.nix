@@ -10,6 +10,7 @@
     (modulesPath + "/profiles/qemu-guest.nix")
     ./services
     ./disk-config.nix
+    ./networking.nix
     ../common.nix
   ];
 
