@@ -11,8 +11,12 @@
   boot.tmp.cleanOnBoot = true;
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
 
-  networking.domain = "mainlining.org";
-  networking.useDHCP = true;
+  networking = {
+    domain = "mainlining.org";
+    useDHCP = lib.mkDefault true;
+    firewall.filterForward = true;
+    nftables.enable = true;
+  };
 
   services.openssh = {
     enable = true;
