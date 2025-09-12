@@ -95,6 +95,17 @@ in
         user = "admin";
         secret = "%{file:${config.sops.secrets."stalwart/pass".path}}%";
       };
+      session = {
+        mta-sts = {
+          mode = "enforce";
+          max-age = "1h";
+          mx = [
+            domain
+            "*.${domain}"
+          ];
+        };
+        connect.greeting = "'Welcome to mainlining.org! :3'";
+      };
       store = {
         db.type = "postgresql";
         db.host = "localhost";
@@ -110,14 +121,6 @@ in
       http = {
         url = "protocol + '://${domain}:443'";
         use-x-forwarded = true;
-      };
-      session.mta-sts = {
-        mode = "enforce";
-        mx = [
-          "mail.mainlining.org"
-          "mainlining.org"
-        ];
-        max-age = "1h";
       };
       server = {
         hostname = domain;
