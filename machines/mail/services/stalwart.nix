@@ -69,6 +69,7 @@ in
     settings = {
       config.local-keys = [
         "authentication.fallback-admin.*"
+        "auth.spf.verify.*"
         "certificate.*"
         "cluster.*"
         "config.local-keys.*"
@@ -94,6 +95,22 @@ in
       authentication.fallback-admin = {
         user = "admin";
         secret = "%{file:${config.sops.secrets."stalwart/pass".path}}%";
+      };
+      auth.spf.verify = {
+        ehlo = [
+          {
+            "if" = "listener = 'smtp'";
+            "then" = "strict";
+          }
+          { "else" = "disable"; }
+        ];
+        mail-from = [
+          {
+            "if" = "listener = 'smtp'";
+            "then" = "strict";
+          }
+          { "else" = "disable"; }
+        ];
       };
       session = {
         mta-sts = {
