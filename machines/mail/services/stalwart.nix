@@ -138,6 +138,8 @@ in
       http = {
         url = "protocol + '://${domain}:443'";
         use-x-forwarded = true;
+        hsts = true;
+        permissive-cors = false;
       };
       server = {
         hostname = domain;
