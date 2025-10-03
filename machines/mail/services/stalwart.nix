@@ -100,7 +100,7 @@ in
         ehlo = [
           {
             "if" = "listener = 'smtp'";
-            "then" = "strict";
+            "then" = "relaxed";
           }
           { "else" = "disable"; }
         ];
