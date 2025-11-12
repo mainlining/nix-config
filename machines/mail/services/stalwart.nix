@@ -117,8 +117,8 @@ in
           mode = "enforce";
           max-age = "1h";
           mx = [
-            domain
-            "*.${domain}"
+            baseDomain
+            "*.${baseDomain}"
           ];
         };
         connect.greeting = "'Welcome to mainlining.org! :3'";
