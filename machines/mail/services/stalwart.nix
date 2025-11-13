@@ -193,7 +193,7 @@ in
           "noreply-smtp-tls-reporting@*"
           "postmaster@*"
         ];
-        forward = false;
+        forward = true;
         store = "30d";
       };
     };
