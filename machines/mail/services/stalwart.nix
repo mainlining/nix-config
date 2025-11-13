@@ -140,6 +140,13 @@ in
         use-x-forwarded = true;
         hsts = true;
         permissive-cors = false;
+        allowed-endpoint = [
+          {
+            "if" = "starts_with(url_path, '/dav')";
+            "then" = "404";
+          }
+          { "else" = "200"; }
+        ];
       };
       server = {
         hostname = domain;
