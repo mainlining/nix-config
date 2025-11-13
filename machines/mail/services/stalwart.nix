@@ -99,14 +99,14 @@ in
       auth.spf.verify = {
         ehlo = [
           {
-            "if" = "listener = 'smtp'";
+            "if" = "listener == 'smtp'";
             "then" = "relaxed";
           }
           { "else" = "disable"; }
         ];
         mail-from = [
           {
-            "if" = "listener = 'smtp'";
+            "if" = "listener == 'smtp'";
             "then" = "strict";
           }
           { "else" = "disable"; }
