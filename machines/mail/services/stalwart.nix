@@ -145,7 +145,10 @@ in
         hostname = domain;
         listener.http = {
           protocol = "http";
-          bind = [ "[::1]:8087" ];
+          bind = [
+            "[::1]:8087"
+            "127.0.0.1:8087"
+          ];
           tls.implicit = true;
         };
         listener.smtp = {
