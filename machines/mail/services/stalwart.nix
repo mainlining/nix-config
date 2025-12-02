@@ -122,6 +122,7 @@ in
           ];
         };
         connect.greeting = "'Welcome to mainlining.org! :3'";
+        mail.is-allowed = "!key_exists('spam-block', sender_domain)";
       };
       store = {
         db.type = "postgresql";
