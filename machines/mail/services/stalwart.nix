@@ -69,7 +69,7 @@ in
     settings = {
       config.local-keys = [
         "authentication.fallback-admin.*"
-        "auth.spf.verify.*"
+        "auth.*"
         "certificate.*"
         "cluster.*"
         "config.local-keys.*"
@@ -96,21 +96,30 @@ in
         user = "admin";
         secret = "%{file:${config.sops.secrets."stalwart/pass".path}}%";
       };
-      auth.spf.verify = {
-        ehlo = [
+      auth = {
+        dmarc.verify = [
           {
-            "if" = "listener == 'smtp'";
-            "then" = "relaxed";
-          }
-          { "else" = "disable"; }
-        ];
-        mail-from = [
-          {
-            "if" = "listener == 'smtp'";
+            "if" = "local_port == 25";
             "then" = "strict";
           }
           { "else" = "disable"; }
         ];
+        spf.verify = {
+          ehlo = [
+            {
+              "if" = "listener = 'smtp'";
+              "then" = "relaxed";
+            }
+            { "else" = "disable"; }
+          ];
+          mail-from = [
+            {
+              "if" = "listener = 'smtp'";
+              "then" = "relaxed";
+            }
+            { "else" = "disable"; }
+          ];
+        };
       };
       session = {
         mta-sts = {
@@ -122,7 +131,6 @@ in
           ];
         };
         connect.greeting = "'Welcome to mainlining.org! :3'";
-        mail.is-allowed = "!key_exists('spam-block', sender_domain)";
       };
       store = {
         db.type = "postgresql";
