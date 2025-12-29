@@ -131,6 +131,7 @@ in
           ];
         };
         connect.greeting = "'Welcome to mainlining.org! :3'";
+        data.limits.messages = 100;
       };
       store = {
         db.type = "postgresql";
