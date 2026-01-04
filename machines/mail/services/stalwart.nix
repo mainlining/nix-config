@@ -68,14 +68,15 @@ in
     enable = true;
     settings = {
       config.local-keys = [
-        "authentication.fallback-admin.*"
         "auth.*"
+        "authentication.fallback-admin.*"
         "certificate.*"
         "cluster.*"
         "config.local-keys.*"
         "directory.*"
         "email.*"
         "http.*"
+        "queue.*"
         "report.*"
         "resolver.*"
         "server.*"
@@ -214,6 +215,10 @@ in
         preserve-intermediates = true;
         try-tcp-on-error = true;
         edns = true;
+      };
+      queue.limiter.inbound = {
+        sender.enable = false;
+        ip.enable = false;
       };
     };
   };
