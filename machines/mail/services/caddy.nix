@@ -23,6 +23,8 @@ in
     serviceConfig.SupplementaryGroups = [ "acme" ];
   };
 
+  security.acme.defaults.reloadServices = [ "caddy.service" ];
+
   services.caddy = {
     enable = true;
     globalConfig = ''
