@@ -8,218 +8,212 @@ let
   tlsCert = "${config.security.acme.certs."${baseDomain}".directory}/fullchain.pem";
 in
 {
-  users = {
-    groups.stalwart-pw = { };
-    users.stalwart-pw = {
-      isSystemUser = true;
-      group = "stalwart-pw";
-    };
-  };
-
   sops.secrets = {
-    "stalwart/pass".owner = "stalwart-mail";
-    "stalwart/dbpass" = {
-      owner = "stalwart-pw";
-      group = "stalwart-pw";
-      mode = "0440";
+    "stalwart/dbpass".owner = "root";
+  };
+
+  networking = {
+    firewall = {
+      allowedTCPPorts = [
+        25
+        465
+        993
+        4190
+      ];
+    };
+    hosts = {
+      "127.0.0.1" = [ domain ];
+      "::1" = [ domain ];
     };
   };
 
-  networking.firewall = {
-    allowedTCPPorts = [
-      25
-      465
-      993
-      4190
-    ];
+  security.acme.defaults.reloadServices = [ "stalwart.service" ];
+
+  systemd.services = {
+    stalwart = {
+      serviceConfig.SupplementaryGroups = [ "acme" ];
+      requires = [ "postgresql.target" ];
+      after = [ "postgresql.target" ];
+    };
+
+    postgresql-setup = {
+      serviceConfig.LoadCredential = [ "dbpass:${config.sops.secrets."stalwart/dbpass".path}" ];
+      script = lib.mkAfter ''
+        PASSWORD=$(cat "$CREDENTIALS_DIRECTORY"/dbpass)
+        psql -tAc "ALTER USER \"stalwart-mail\" WITH PASSWORD '$PASSWORD';"
+      '';
+    };
   };
 
-  networking.hosts."127.0.0.1" = [ domain ];
-  networking.hosts."::1" = [ domain ];
-
-  systemd.services.stalwart-mail = {
-    serviceConfig.SupplementaryGroups = [
-      "acme"
-      "stalwart-pw"
-    ];
-    requires = [ "postgresql.target" ];
-    after = [ "postgresql.target" ];
-  };
-
-  systemd.services.postgresql-setup = {
-    serviceConfig.SupplementaryGroups = [ "stalwart-pw" ];
-    script = lib.mkAfter ''
-      PASSWORD=$(cat ${config.sops.secrets."stalwart/dbpass".path})
-      psql -tAc "ALTER USER \"stalwart-mail\" WITH PASSWORD '$PASSWORD';"
-    '';
-  };
-
-  services.postgresql = {
-    ensureDatabases = [ "stalwart-mail" ];
-    ensureUsers = [
-      {
-        name = "stalwart-mail";
-        ensureDBOwnership = true;
-      }
-    ];
-  };
-
-  services.stalwart-mail = {
-    enable = true;
-    settings = {
-      config.local-keys = [
-        "auth.*"
-        "authentication.fallback-admin.*"
-        "certificate.*"
-        "cluster.*"
-        "config.local-keys.*"
-        "directory.*"
-        "email.*"
-        "http.*"
-        "queue.*"
-        "report.*"
-        "resolver.*"
-        "server.*"
-        "!server.allowed-ip.*"
-        "!server.blocked-ip.*"
-        "session.*"
-        "spam-filter.resource"
-        "storage.blob"
-        "storage.data"
-        "storage.directory"
-        "storage.fts"
-        "storage.lookup"
-        "store.*"
-        "tracer.*"
-        "webadmin.*"
+  services = {
+    postgresql = {
+      ensureDatabases = [ "stalwart-mail" ];
+      ensureUsers = [
+        {
+          name = "stalwart-mail";
+          ensureDBOwnership = true;
+        }
       ];
-      authentication.fallback-admin = {
-        user = "admin";
-        secret = "%{file:${config.sops.secrets."stalwart/pass".path}}%";
-      };
-      auth = {
-        dmarc.verify = [
-          {
-            "if" = "local_port == 25";
-            "then" = "strict";
-          }
-          { "else" = "disable"; }
+    };
+
+    stalwart = {
+      enable = true;
+      settings = {
+        config.local-keys = [
+          "auth.*"
+          "authentication.fallback-admin.*"
+          "certificate.*"
+          "cluster.*"
+          "config.local-keys.*"
+          "directory.*"
+          "email.*"
+          "http.*"
+          "queue.*"
+          "report.*"
+          "resolver.*"
+          "server.*"
+          "!server.allowed-ip.*"
+          "!server.blocked-ip.*"
+          "session.*"
+          "spam-filter.resource"
+          "storage.blob"
+          "storage.data"
+          "storage.directory"
+          "storage.fts"
+          "storage.lookup"
+          "store.*"
+          "tracer.*"
+          "webadmin.*"
         ];
-        spf.verify = {
-          ehlo = [
+        authentication.fallback-admin = {
+          user = "admin";
+          secret = "$6$1PjUIDBh4JBGMe.0$QAc5hZ70JxBgAJiskm2N5C0movW8UOL23SlGvvWoVlHOCqOqVUASDVH8kQj5rvhNvQ5ITCyA8rLmFGVGKGE/Q0";
+        };
+        auth = {
+          dmarc.verify = [
             {
-              "if" = "listener = 'smtp'";
-              "then" = "relaxed";
+              "if" = "local_port == 25";
+              "then" = "strict";
             }
             { "else" = "disable"; }
           ];
-          mail-from = [
+          spf.verify = {
+            ehlo = [
+              {
+                "if" = "listener = 'smtp'";
+                "then" = "relaxed";
+              }
+              { "else" = "disable"; }
+            ];
+            mail-from = [
+              {
+                "if" = "listener = 'smtp'";
+                "then" = "relaxed";
+              }
+              { "else" = "disable"; }
+            ];
+          };
+        };
+        session = {
+          mta-sts = {
+            mode = "enforce";
+            max-age = "1h";
+            mx = [
+              baseDomain
+              "*.${baseDomain}"
+            ];
+          };
+          connect.greeting = "'Welcome to mainlining.org! :3'";
+          data.limits.messages = 100;
+        };
+        store = {
+          db.type = "postgresql";
+          db.host = "localhost";
+          db.database = "stalwart-mail";
+          db.user = "stalwart-mail";
+          db.password = "%{file:%{env:CREDENTIALS_DIRECTORY}%/dbpass}%";
+        };
+        certificate.default = {
+          cert = "%{file:${tlsCert}}%";
+          private-key = "%{file:${tlsKey}}%";
+          default = true;
+        };
+        http = {
+          url = "protocol + '://${domain}:443'";
+          use-x-forwarded = true;
+          hsts = true;
+          permissive-cors = false;
+          allowed-endpoint = [
             {
-              "if" = "listener = 'smtp'";
-              "then" = "relaxed";
+              "if" = "starts_with(url_path, '/dav/file')";
+              "then" = "404";
             }
-            { "else" = "disable"; }
+            { "else" = "200"; }
           ];
         };
-      };
-      session = {
-        mta-sts = {
-          mode = "enforce";
-          max-age = "1h";
-          mx = [
-            baseDomain
-            "*.${baseDomain}"
+        server = {
+          hostname = domain;
+          listener.http = {
+            protocol = "http";
+            bind = [
+              "[::1]:8087"
+              "127.0.0.1:8087"
+            ];
+            tls.implicit = true;
+          };
+          listener.smtp = {
+            protocol = "smtp";
+            bind = [ "[::]:25" ];
+          };
+          listener.smtps = {
+            protocol = "smtp";
+            bind = [ "[::]:465" ];
+            tls.implicit = true;
+          };
+          listener.imap = {
+            protocol = "imap";
+            bind = [ "[::]:993" ];
+            tls.implicit = true;
+          };
+          listener.sieve = {
+            protocol = "managesieve";
+            bind = [ "[::]:4190" ];
+            tls.implicit = true;
+          };
+        };
+        email.folders = {
+          archive = {
+            name = "Archive";
+            create = true;
+            subscribe = true;
+          };
+        };
+        report.analysis = {
+          addresses = [
+            "abuse@*"
+            "dmarc@*"
+            "noreply-dmarc-support@*"
+            "noreply-smtp-tls-reporting@*"
+            "postmaster@*"
           ];
+          forward = true;
+          store = "30d";
         };
-        connect.greeting = "'Welcome to mainlining.org! :3'";
-        data.limits.messages = 100;
-      };
-      store = {
-        db.type = "postgresql";
-        db.host = "localhost";
-        db.database = "stalwart-mail";
-        db.user = "stalwart-mail";
-        db.password = "%{file:${config.sops.secrets."stalwart/dbpass".path}}%";
-      };
-      certificate.default = {
-        cert = "%{file:${tlsCert}}%";
-        private-key = "%{file:${tlsKey}}%";
-        default = true;
-      };
-      http = {
-        url = "protocol + '://${domain}:443'";
-        use-x-forwarded = true;
-        hsts = true;
-        permissive-cors = false;
-        allowed-endpoint = [
-          {
-            "if" = "starts_with(url_path, '/dav')";
-            "then" = "404";
-          }
-          { "else" = "200"; }
-        ];
-      };
-      server = {
-        hostname = domain;
-        listener.http = {
-          protocol = "http";
-          bind = [
-            "[::1]:8087"
-            "127.0.0.1:8087"
-          ];
-          tls.implicit = true;
+        resolver = {
+          type = "quad9";
+          concurrency = 2;
+          timeout = "5s";
+          attempts = 2;
+          preserve-intermediates = true;
+          try-tcp-on-error = true;
+          edns = true;
         };
-        listener.smtp = {
-          protocol = "smtp";
-          bind = [ "[::]:25" ];
-        };
-        listener.smtps = {
-          protocol = "smtp";
-          bind = [ "[::]:465" ];
-          tls.implicit = true;
-        };
-        listener.imap = {
-          protocol = "imap";
-          bind = [ "[::]:993" ];
-          tls.implicit = true;
-        };
-        listener.sieve = {
-          protocol = "managesieve";
-          bind = [ "[::]:4190" ];
-          tls.implicit = true;
+        queue.limiter.inbound = {
+          sender.enable = false;
+          ip.enable = false;
         };
       };
-      email.folders = {
-        archive = {
-          name = "Archive";
-          create = true;
-          subscribe = true;
-        };
-      };
-      report.analysis = {
-        addresses = [
-          "abuse@*"
-          "dmarc@*"
-          "noreply-dmarc-support@*"
-          "noreply-smtp-tls-reporting@*"
-          "postmaster@*"
-        ];
-        forward = true;
-        store = "30d";
-      };
-      resolver = {
-        type = "quad9";
-        concurrency = 2;
-        timeout = "5s";
-        attempts = 2;
-        preserve-intermediates = true;
-        try-tcp-on-error = true;
-        edns = true;
-      };
-      queue.limiter.inbound = {
-        sender.enable = false;
-        ip.enable = false;
-      };
+      credentials.dbpass = config.sops.secrets."stalwart/dbpass".path;
     };
   };
 
@@ -228,12 +222,22 @@ in
       {
         extraConfig = ''
           tls ${tlsCert} ${tlsKey}
-          reverse_proxy https://${domain}:8087
+          @davfile path /dav/file /dav/file/*
+          respond @davfile "File storage has been disabled" 403
           respond /webmail* "Roundcube is now located at https://webmail.mainlining.org" 404
+          reverse_proxy https://${domain}:8087
         '';
       };
     "https://${baseDomain}" = {
-      extraConfig = "reverse_proxy /.well-known/jmap https://${domain}:8087";
+      extraConfig = ''
+        @davfile path /dav/file /dav/file/*
+        respond @davfile "File storage has been disabled" 403
+        reverse_proxy /dav/* https://${domain}:8087
+        reverse_proxy /jmap/* https://${domain}:8087
+        reverse_proxy /.well-known/caldav https://${domain}:8087
+        reverse_proxy /.well-known/carddav https://${domain}:8087
+        reverse_proxy /.well-known/jmap https://${domain}:8087
+      '';
     };
   };
 }
