@@ -17,7 +17,7 @@ in
   };
 
   services.stalwart-list-mgr = {
-    enable = true;
+    enable = false;
     baseUrl = "https://list.mainlining.org";
     listName = "Mainlining.org";
     smtpHost = smtpHost;
@@ -32,7 +32,7 @@ in
   services.caddy.virtualHosts = {
     "https://${domain}".extraConfig = ''
       tls ${tlsCert} ${tlsKey}
-      reverse_proxy http://${domain}:${cfg.port}
+      respond "This site has been disabled temporarily" 403
     '';
   };
 }
