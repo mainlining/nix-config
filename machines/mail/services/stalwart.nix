@@ -75,6 +75,7 @@ in
           "!server.allowed-ip.*"
           "!server.blocked-ip.*"
           "session.*"
+          "sieve.*"
           "spam-filter.resource"
           "storage.blob"
           "storage.data"
@@ -125,6 +126,7 @@ in
           };
           connect.greeting = "'Welcome to mainlining.org! :3'";
           data.limits.messages = 100;
+          rcpt.script = "'no-bounce'";
         };
         store = {
           db.type = "postgresql";
@@ -211,6 +213,22 @@ in
         queue.limiter.inbound = {
           sender.enable = false;
           ip.enable = false;
+        };
+        sieve.trusted.scripts.no-bounce = {
+          name = "Disable bounce messages for mailing lists";
+          contents = ''
+            require "envelope";
+            if anyof (
+              envelope :localpart :is "to" "aarch64_be",
+              envelope :localpart :is "to" "aarch64be",
+              envelope :localpart :is "to" "admin",
+              envelope :localpart :is "to" "admins",
+              envelope :localpart :is "to" "linux",
+              envelope :localpart :is "to" "test"
+            ) {
+              set "envelope.from" "";
+            }
+          '';
         };
       };
       credentials.dbpass = config.sops.secrets."stalwart/dbpass".path;
