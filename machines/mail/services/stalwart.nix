@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   baseDomain = config.networking.domain;
@@ -58,6 +63,8 @@ in
 
     stalwart = {
       enable = true;
+      stateVersion = "25.05";
+      package = pkgs.stalwart_0_15;
       settings = {
         config.local-keys = [
           "auth.*"
