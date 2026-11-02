@@ -42,8 +42,6 @@ in
       de-alt
       el
       en
-      en-computers
-      en-science
       eo
       es
       et
