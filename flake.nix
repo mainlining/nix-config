@@ -11,10 +11,6 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    stalwart-list-mgr = {
-      url = "git+https://git.mainlining.org/mainlining/stalwart-list-mgr.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -23,7 +19,6 @@
       nixpkgs,
       disko,
       sops-nix,
-      stalwart-list-mgr,
       ...
     }@inputs:
     let
@@ -41,7 +36,6 @@
         modules = [
           disko.nixosModules.disko
           sops-nix.nixosModules.sops
-          stalwart-list-mgr.nixosModules.stalwart-list-mgr
           ./machines/mail
         ];
       };
