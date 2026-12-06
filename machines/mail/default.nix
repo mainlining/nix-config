@@ -33,5 +33,8 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKLUulzNJVNlA2u9uuWyoMK/VpZ0AlxUbaZWKspxDBIr danila@jiaxyga.org"
   ];
 
-  networking.hostName = "mail";
+  networking = {
+    hostName = "mail";
+    domain = "mainlining.org";
+  };
 }
