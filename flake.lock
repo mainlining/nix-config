@@ -20,6 +20,20 @@
         "type": "github"
       }
     },
+    "nix-config-ungeskriptet": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796067927,
+        "narHash": "sha256-AOPNeA0K0WNzhiY0XkZu609iKblTkdc/jUxxXsN1Cp8=",
+        "rev": "9c0f017846839d94a335a0c08a77b2d1a8ee2bcf",
+        "type": "tarball",
+        "url": "https://codeberg.org/api/v1/repos/ungeskriptet/nix-config/archive/9c0f017846839d94a335a0c08a77b2d1a8ee2bcf.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://codeberg.org/ungeskriptet/nix-config/archive/master.tar.gz"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796122893,
@@ -39,6 +53,7 @@
     "root": {
       "inputs": {
         "disko": "disko",
+        "nix-config-ungeskriptet": "nix-config-ungeskriptet",
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix"
       }

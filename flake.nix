@@ -11,6 +11,10 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-config-ungeskriptet = {
+      url = "https://codeberg.org/ungeskriptet/nix-config/archive/master.tar.gz";
+      flake = false;
+    };
   };
 
   outputs =
