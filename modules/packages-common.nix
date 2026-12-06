@@ -21,5 +21,7 @@
     rsync
     sops
     tmux
+    openssl
+    nh
   ];
 }
