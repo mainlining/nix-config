@@ -14,7 +14,7 @@
     ../common.nix
   ];
 
-  sops.defaultSopsFile = "${inputs.self}/secrets/secrets-mail.yaml";
+  sops.defaultSopsFile = "${inputs.self}/secrets/host-mail.yaml";
 
   boot = {
     kernel.sysctl = {
